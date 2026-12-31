@@ -31,7 +31,8 @@ export function openSettingsSheet(vm){
           el("p",{className:"scard-when",text:info.setting==="auto" ? live.range : "Fijada a mano"})),
         el("div",{className:"scard-menu"},
           el("span",{text:"Menú elegido"}),
-          el("b",{text:live.menuName})),
+          el("b",{text:live.menuName}),
+          el("span",{text:live.menuDetail})),
         el("div",{className:"scard-btns"},
           el("button",{className:"btn",text:"Cambiar menú",onClick:()=>choose(live.id)}),
           el("button",{className:"btn line",text:"Editar platos",onClick:()=>edit(live.id)}))));
@@ -41,10 +42,10 @@ export function openSettingsSheet(vm){
           el("span",{className:"sicon s-"+x.id},svg(ICON[x.id],"2")),
           el("div",{className:"srow-text"},
             el("span",{className:"srow-name",text:x.label}),
-            el("span",{className:"srow-sub",text:x.hasMenu ? x.menuName : x.presets ? x.presets+" menús preparados" : "Usa el menú general"})),
+            el("span",{className:"srow-sub",text:x.hasMenu ? x.menuName : x.presets ? x.presets+" menús preparados" : "Usa tu menú de siempre"})),
           el("button",{className:"btn ghost sm","aria-label":(x.hasMenu?"Cambiar":"Elegir")+" el menú de "+x.label.toLowerCase(),
             text:x.hasMenu?"Cambiar":"Elegir",onClick:()=>choose(x.id)})))),
-        hintLine("Mientras no elijas, la estación usa tu menú general.")));
+        hintLine("Mientras no elijas, la estación usa tu menú de siempre.")));
 
       /* --- qué estación toca --- */
       const choices=[{id:"auto",label:"Automática"}].concat(info.seasons.map(s=>({id:s.id,label:s.label})));

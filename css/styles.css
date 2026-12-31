@@ -527,6 +527,7 @@ a.btn{display:flex;align-items:center;justify-content:center;}
 .preset > span:first-child{flex:1;display:flex;flex-direction:column;gap:2px;font-size:13.5px;}
 .preset b{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.02em;}
 .preset .pcheck{width:32px;height:32px;border-radius:999px;background:#16140F;color:#F6C343;display:grid;place-items:center;flex:0 0 auto;}
+.pgroup{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);}
 .pcheck svg{width:18px;height:18px;}
 .pweek{margin:14px 0 18px;}
 .pday{display:flex;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14.5px;}

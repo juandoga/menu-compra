@@ -84,6 +84,9 @@ Primavera, otoño e invierno traen tres menús de 4 semanas para elegir (Ajustes
 cualquier súper, y suaves para la digestión (las legumbres, la coliflor, el brócoli y las judías
 verdes sólo en puré o crema). Al elegir uno se guarda como menú de esa estación y se edita como siempre.
 
+En cuanto cambias un plato, ese menú pasa a llamarse «Personalizado». Los personalizados se guardan:
+puedes ponerte uno estándar y volver al tuyo cuando quieras, y el estándar original sigue disponible.
+
 ## Casa compartida (varios móviles con el mismo menú)
 
 En Ajustes → Casa compartida se crea una «casa» con un nombre (por ejemplo «Casa García») y se
