@@ -6,7 +6,7 @@ import * as store from "./storage.js";
 import { KEYS, BACKUP_KEYS } from "./storage.js";
 import { DEFAULT_MENU, DEFAULT_BREAKFAST } from "./defaultMenu.js";
 import { SECTIONS } from "./sections.js";
-import { buildPreset } from "./presets.js";
+import { buildPreset, findPreset } from "./presets.js";
 import { clone, itemKey, norm, parseItem } from "./text.js";
 import { isoDate, mondayOf } from "./calendar.js";
 
@@ -92,23 +92,69 @@ function emptyMenu(){
   return [0,1,2,3].map(()=>Array.from({length:7},()=>({meals:[
     {id:"comida",name:"Comida",dishes:[]},{id:"cena",name:"Cena",dishes:[]}]})));
 }
-/* de dónde salió el menú de una estación: id de un menú preparado, "copy", "empty" o null (no se sabe) */
+/* de dónde salió el menú de una estación: id de un menú preparado, "copy", "empty",
+   "mine:…" (uno personalizado que recuperaste) o null (no se sabe) */
 export function seasonMenuKind(s){ return hasSeasonMenu(s) ? store.get(KEYS.seasonKind+s) : null; }
-/* Pone el menú de una estación. kind: "copy" (copia del general), "empty" (vacío), "base" (quitar el
-   propio y volver al general) o el id de un menú preparado (presets.js).
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+/* ¿el menú general lo has cambiado tú, o es el que trae la app? */
+export function baseIsMine(){ return store.get(KEYS.menu)!=null && !same(loadMenu("base"),migrate(clone(DEFAULT_MENU))); }
+/* id del menú preparado que tiene puesto la estación, sólo si está tal cual; si lo has editado, null */
+export function seasonPreset(s){
+  const k=seasonMenuKind(s);
+  return findPreset(s,k) && same(loadMenu(s),buildPreset(s,k)) ? k : null;
+}
+/* Tus menús personalizados de una estación: [{id, from, live}]. «from» dice de dónde salió;
+   «live» es el que está puesto ahora (sus datos están en el menú de la estación). */
+const mineList=s=>{ const l=store.getJSON(KEYS.seasonMine+s,[]); return Array.isArray(l) ? l : []; };
+export function seasonMine(s){
+  const list=mineList(s).map(x=>({id:x.id,from:x.from,live:false}));
+  if(!hasSeasonMenu(s) || seasonPreset(s)) return list;
+  const kind=seasonMenuKind(s), found=list.find(x=>"mine:"+x.id===kind);
+  if(found) found.live=true; else list.push({id:"live",from:kind,live:true});
+  return list;
+}
+/* los datos de cualquier menú que se puede elegir, para verlo antes */
+export function peekMenu(s,kind){
+  if(kind==="base") return loadMenu("base");
+  if(findPreset(s,kind)) return buildPreset(s,kind);
+  const m=seasonMine(s).find(x=>"mine:"+x.id===kind);
+  if(!m) return null;
+  return m.live ? loadMenu(s) : migrate(clone(mineList(s).find(x=>x.id===m.id).menu));
+}
+/* si el menú puesto es personalizado, se guarda antes de cambiarlo por otro: así no se pierde nunca */
+function keepMine(s){
+  const live=seasonMine(s).find(x=>x.live);
+  if(!live) return;
+  const list=mineList(s), menu=loadMenu(s), old=list.find(x=>x.id===live.id);
+  if(old) old.menu=menu;
+  else list.push({id:String(Date.now()),from:live.from,menu});
+  store.setJSON(KEYS.seasonMine+s,list);
+}
+/* borra un personalizado guardado (no el que está puesto); devuelve cómo deshacerlo */
+export function deleteMine(s,id){
+  const k=KEYS.seasonMine+s, raw=store.get(k), rest=mineList(s).filter(x=>x.id!==id);
+  if(rest.length) store.setJSON(k,rest); else store.remove(k);
+  return ()=>store.set(k,raw);
+}
+/* Pone el menú de una estación. kind: "copy" (copia del general), "empty" (vacío), "base" (usar el
+   general), "mine:…" (uno personalizado tuyo) o el id de un menú preparado (presets.js).
+   Si el que había era personalizado, se guarda antes.
    from: si es la estación que toca, el menú que se estaba usando; lo que apuntaste a mano en su
    lista de la compra («Sólo esta compra») pasa a la lista del menú nuevo para que no se pierda.
    Devuelve una función que lo deja todo como estaba. */
 export function setSeasonMenu(s,kind,from){
   const to = kind==="base" ? "base" : s;
-  const keys=[menuKey(s),KEYS.seasonKind+s].concat([0,1,2,3].map(w=>weekKeyOf(s,w)));
+  const keys=[menuKey(s),KEYS.seasonKind+s,KEYS.seasonMine+s].concat([0,1,2,3].map(w=>weekKeyOf(s,w)));
   if(from) keys.push(KEYS.swaps,...[0,1,2,3].map(w=>weekKeyOf("base",w)));
   const before=[...new Set(keys)].map(k=>[k,store.get(k)]);
   const notes = from ? [0,1,2,3].map(w=>((store.getJSON(weekKeyOf(from,w),null)||{}).custom)||[]) : null;
 
+  const next = kind==="empty" ? emptyMenu() : peekMenu(s,kind==="copy" ? "base" : kind);
+  if(!next) return ()=>{}; /* ya no existe (lo borró otro móvil de la casa) */
+  keepMine(s);
   if(kind==="base"){ store.remove(menuKey(s)); store.remove(KEYS.seasonKind+s); }
   else{
-    store.setJSON(menuKey(s), kind==="copy" ? loadMenu("base") : kind==="empty" ? emptyMenu() : buildPreset(s,kind));
+    store.setJSON(menuKey(s), next);
     store.set(KEYS.seasonKind+s,kind);
   }
   /* lo tachado era de los platos de antes */

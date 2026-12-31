@@ -7,7 +7,7 @@
 
 import * as repo from "../model/repository.js";
 import * as rules from "../model/rules.js";
-import { presetsFor, findPreset, buildPreset } from "../model/presets.js"; /* menús para elegir */
+import { presetsFor, findPreset } from "../model/presets.js"; /* menús para elegir */
 import * as house from "../model/sync.js"; /* casa compartida */
 import { DAYS } from "../model/defaultMenu.js";
 import { sectionFor, sectionLabel } from "../model/sections.js";
@@ -52,11 +52,18 @@ export function createAppViewModel(now=()=>new Date()){
   function liveMenuId(){ const s=seasonNow(); return repo.hasSeasonMenu(s) ? s : "base"; }
   /* el menú que se está mirando (puede ser otra estación, para editarla) */
   function viewMenuId(){ const s=st.seasonView||seasonNow(); return repo.hasSeasonMenu(s) ? s : "base"; }
-  /* nombre del menú de una estación: «De cuchara», «Menú propio», «Menú general»… */
-  function menuNameOf(s){
-    if(!repo.hasSeasonMenu(s)) return "Menú general";
-    const kind=repo.seasonMenuKind(s), p=findPreset(s,kind);
-    return p ? p.name : kind==="copy" ? "Copia del general" : "Menú propio";
+  /* Cómo se llama el menú de una estación: el nombre del preparado si está tal cual; en cuanto lo
+     cambias (o si es tuyo), «Personalizado». «detail» dice de dónde salió. */
+  function mineDetail(s,from){
+    const p=findPreset(s,from);
+    return p ? "A partir de «"+p.name+"»" : from==="copy" ? "Copia de tu menú de siempre" : "Tu menú de "+seasonLabel(s).toLowerCase();
+  }
+  const baseMenuInfo=()=>repo.baseIsMine() ? {name:"Personalizado",detail:"Tu menú de siempre"} : {name:"Menú general",detail:"El que trae la app"};
+  function menuInfoOf(s){
+    if(!repo.hasSeasonMenu(s)) return baseMenuInfo();
+    const p=findPreset(s,repo.seasonPreset(s));
+    if(p) return {name:p.name,detail:p.sub};
+    return {name:"Personalizado",detail:mineDetail(s,repo.seasonMine(s).find(x=>x.live).from)};
   }
   function sync(){ repo.useMenu(viewMenuId()); }
   sync();
@@ -390,26 +397,33 @@ export function createAppViewModel(now=()=>new Date()){
         setting, auto:seasonOf(now()), autoLabel:seasonLabel(seasonOf(now())),
         nowLabel:seasonLabel(cur), usingBase: live==="base",
         seasons:SEASONS.map(s=>({...s, hasMenu:repo.hasSeasonMenu(s.id), isNow:s.id===cur, inUse:s.id===live,
-          menuName:menuNameOf(s.id), presets:presetsFor(s.id).length}))
+          menuName:menuInfoOf(s.id).name, menuDetail:menuInfoOf(s.id).detail, presets:presetsFor(s.id).length}))
       };
     },
     /* franja de la pestaña Semana: qué estación y qué menú estás viendo */
     seasonBand(){
       const id=st.seasonView||seasonNow();
-      return {id, label:seasonLabel(id), menuName:menuNameOf(id), inUse:id===seasonNow()};
+      return {id, label:seasonLabel(id), menuName:menuInfoOf(id).name, inUse:id===seasonNow()};
     },
-    /* ventana «Elige el menú de…»: los menús preparados y cuál tienes puesto */
+    /* ventana «Elige el menú de…»: los tuyos y los preparados, y cuál está puesto */
     seasonChoices(s){
-      const has=repo.hasSeasonMenu(s), kind=repo.seasonMenuKind(s);
+      const has=repo.hasSeasonMenu(s), preset=repo.seasonPreset(s), mine=repo.seasonMine(s), info=menuInfoOf(s);
+      const live=mine.find(x=>x.live);
+      const yours=[{id:"base",...baseMenuInfo()}].concat(mine.map(x=>({id:"mine:"+x.id,name:"Personalizado",detail:mineDetail(s,x.from)})));
+      /* dos con el mismo origen se distinguen con un número */
+      yours.forEach((x,i)=>{ const n=yours.slice(0,i).filter(y=>y.from===x.detail).length; x.from=x.detail; if(n) x.detail+=" ("+(n+1)+")"; });
+      const current = !has ? "base" : preset || "mine:"+live.id;
       return {
-        id:s, label:seasonLabel(s), hasMenu:has, menuName:menuNameOf(s), current:findPreset(s,kind) ? kind : null,
+        id:s, label:seasonLabel(s), menuName:info.name, current,
+        yours:yours.map(x=>({id:x.id,name:x.name,sub:x.detail,canDelete:x.id!=="base" && x.id!==current})),
         presets:presetsFor(s).map(p=>({id:p.id,name:p.name,sub:p.sub}))
       };
     },
-    /* los platos de una semana de un menú preparado, para verlos antes de elegir */
-    presetWeek(s,id,w){
-      return buildPreset(s,id)[w].map((day,d)=>({day:DAYS[d].full, ini:DAYS[d].ini,
-        meals:day.meals.map(m=>({kind:mealKind(m), name:m.name, text:m.dishes.map(x=>x.name).join(" + ")}))}));
+    /* los platos de una semana de cualquiera de esos menús, para verlos antes de elegir */
+    choiceWeek(s,id,w){
+      const m=repo.peekMenu(s,id);
+      return !m ? [] : m[w].map((day,d)=>({day:DAYS[d].full, ini:DAYS[d].ini,
+        meals:day.meals.map(m=>({kind:mealKind(m), name:m.name, text:m.dishes.map(x=>x.name).join(" + ")||"Sin platos"}))}));
     },
     /* aviso «estás viendo el menú de verano» */
     seasonBanner(){
@@ -425,7 +439,8 @@ export function createAppViewModel(now=()=>new Date()){
 
     /* --- estaciones --- */
     setSeasonSetting(v){ repo.setSeasonSetting(v); st.seasonView=null; notify(); },
-    /* kind: id de un menú preparado, "copy", "empty" o "base" (volver al general) */
+    deleteMine(s,id){ const undo=repo.deleteMine(s,id.replace("mine:","")); notify(); return ()=>{ undo(); notify(); }; },
+    /* kind: id de un menú preparado, "mine:…", "copy", "empty" o "base" (usar el general) */
     setSeasonMenu(s,kind){
       const undo=repo.setSeasonMenu(s,kind, s===seasonNow() ? liveMenuId() : null);
       if(kind==="base" && st.seasonView===s) st.seasonView=null;

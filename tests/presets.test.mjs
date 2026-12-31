@@ -86,3 +86,50 @@ test("elegir el menú de otra estación no toca el que se usa hoy ni el de veran
   assert.equal(JSON.stringify(vm.hoy().meals),hoy);
   assert.equal(localStorage.getItem("menuCompraApp_menu_verano"),verano);
 });
+
+test("lo editado sale como «Personalizado» y no se pierde al probar un menú estándar", ()=>{
+  localStorage.clear();
+  const vm=createAppViewModel(()=>new Date(2026,11,31,12));
+  vm.setCurrentWeek(1);
+  const plato=()=>vm.hoy().meals[0].dishes[0].name;
+  const edita=n=>vm.renameDish({d:3,mi:0,si:0},n);
+  assert.equal(vm.seasonBand().menuName,"Menú general");       /* sin tocar */
+  edita("Mi plato");
+  assert.equal(vm.seasonBand().menuName,"Personalizado");      /* el de siempre, editado */
+  vm.setSeasonMenu("invierno","cuchara");
+  assert.equal(vm.seasonBand().menuName,"De cuchara");
+  assert.equal(vm.seasonChoices("invierno").yours[0].name,"Personalizado");
+
+  edita("Cuchara a mi manera");                                 /* editar un estándar lo hace tuyo */
+  assert.equal(vm.seasonBand().menuName,"Personalizado");
+  let c=vm.seasonChoices("invierno");
+  assert.equal(c.yours.length,2); assert.equal(c.yours[1].sub,"A partir de «De cuchara»");
+  assert.equal(c.current,c.yours[1].id); assert.equal(c.yours[1].canDelete,false);
+
+  vm.setSeasonMenu("invierno","cuchara");                       /* el estándar original sigue ahí */
+  assert.equal(plato(),"Pollo guisado con patatas");
+  const mio=vm.seasonChoices("invierno").yours[1].id;
+  vm.setSeasonMenu("invierno",mio);                             /* y se vuelve al tuyo */
+  assert.equal(plato(),"Cuchara a mi manera");
+  edita("Otra vez");                                            /* seguir editándolo no crea otro */
+  vm.setSeasonMenu("invierno","base");
+  assert.equal(plato(),"Mi plato");
+  c=vm.seasonChoices("invierno");
+  assert.equal(c.yours.length,2);
+  assert.equal(vm.choiceWeek("invierno",mio,1)[3].meals[0].text,"Otra vez");
+
+  const undo=vm.deleteMine("invierno",mio);
+  assert.equal(vm.seasonChoices("invierno").yours.length,1);
+  undo();
+  vm.setSeasonMenu("invierno",mio); assert.equal(plato(),"Otra vez");
+});
+
+test("un menú de verano de antes (sin etiqueta) es «Personalizado» y se conserva al cambiar", ()=>{
+  localStorage.clear();
+  const vm=createAppViewModel(()=>new Date(2026,11,31,12));
+  vm.setSeasonMenu("verano","copy"); localStorage.removeItem("menuCompraApp_menuKind_verano");
+  const v=vm.seasonInfo().seasons.find(x=>x.id==="verano");
+  assert.equal(v.menuName,"Personalizado"); assert.equal(v.menuDetail,"Tu menú de verano");
+  vm.setSeasonMenu("verano","base");
+  assert.equal(vm.seasonChoices("verano").yours.length,2);
+});
