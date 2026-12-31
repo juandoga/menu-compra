@@ -208,7 +208,7 @@ test("ViewModel: sin menú propio se usa el general; con menú propio, el de la 
   assert.ok(general.length>0);
   assert.equal(vm.hoy().menuName,null);
   /* menú de otoño vacío: hoy no hay platos */
-  const undo=vm.createSeasonMenu("otono","empty");
+  const undo=vm.setSeasonMenu("otono","empty");
   assert.equal(vm.hoy().menuName,"otoño");
   assert.equal(vm.hoy().meals[0].dishes.length,0);
   /* lo que marcas en otoño no toca lo del menú general */
@@ -221,7 +221,7 @@ test("ViewModel: editar el menú de verano en otoño no cambia lo de hoy", ()=>{
   const vm=createAppViewModel(()=>new Date(2026,8,30,12));
   vm.setCurrentWeek(0);
   const antes=vm.hoy().meals[0].dishes[0].name;
-  vm.createSeasonMenu("verano","copy");
+  vm.setSeasonMenu("verano","copy");
   vm.viewSeason("verano");
   assert.equal(vm.seasonBanner().label,"Verano");
   const ref=vm.semana()[vm.todayIdx].meals[0].dishes[0].ref;

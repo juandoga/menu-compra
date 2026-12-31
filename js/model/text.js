@@ -21,6 +21,7 @@ export function cap(s){ s=String(s||""); return s.charAt(0).toUpperCase()+s.slic
 export function unitText(q,u){
   if(!u) return "";
   if(u==="diente" && q!=null && q!==1) return "dientes";
+  if((u==="lata"||u==="bote") && q!=null && q!==1) return u+"s";
   return u;
 }
 export function qtyText(q,u){ return q==null ? "" : fmt(q)+(u?" "+unitText(q,u):""); }

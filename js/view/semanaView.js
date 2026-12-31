@@ -4,6 +4,7 @@ import { el, svg, ICON, linkBtn } from "./dom.js";
 import { mealCard } from "./dishBlock.js";
 import { openSwapSheet } from "./sheets/weekSheets.js";
 import { openSearchSheet } from "./sheets/searchSheet.js";
+import { openSeasonSheet } from "./sheets/seasonSheet.js";
 import { openDishSheet } from "./sheets/dishSheet.js";
 
 export function renderSemana(host,vm){
@@ -12,6 +13,15 @@ export function renderSemana(host,vm){
   host.append(el("div",{className:"vhead"},
     el("h1",{text:"Semana"}),
     el("button",{className:"ibtn","aria-label":"Buscar un plato en las 4 semanas",onClick:()=>openSearchSheet(vm)},svg(ICON.search,"2"))));
+
+  /* franja con el color de la estación: qué menú estás viendo */
+  const band=vm.seasonBand();
+  host.append(el("div",{className:"sband s-"+band.id},
+    svg(ICON[band.id],"1.9"),
+    el("div",{className:"sband-text"},
+      el("b",{text:band.label}),
+      el("span",{text:band.menuName+(band.inUse?" · en uso":"")})),
+    el("button",{className:"btn sm",text:"Cambiar","aria-label":"Cambiar el menú de "+band.label.toLowerCase(),onClick:()=>openSeasonSheet(vm,band.id)})));
 
   host.append(el("div",{className:"wsel",role:"group","aria-label":"Elegir semana"},vm.weekButtons().map(b=>
     el("button",{"aria-pressed":b.selected?"true":"false",

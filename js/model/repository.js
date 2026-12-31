@@ -6,6 +6,7 @@ import * as store from "./storage.js";
 import { KEYS, BACKUP_KEYS } from "./storage.js";
 import { DEFAULT_MENU, DEFAULT_BREAKFAST } from "./defaultMenu.js";
 import { SECTIONS } from "./sections.js";
+import { buildPreset } from "./presets.js";
 import { clone, itemKey, norm, parseItem } from "./text.js";
 import { isoDate, mondayOf } from "./calendar.js";
 
@@ -14,7 +15,8 @@ import { isoDate, mondayOf } from "./calendar.js";
    CUR dice cuál se está usando ahora; el ViewModel lo elige con useMenu(). */
 let CUR="base";
 const menuKey=id=>id==="base" ? KEYS.menu : KEYS.seasonMenu+id;
-const weekKey=w=>CUR==="base" ? KEYS.week+w : KEYS.week+CUR+"_"+w;
+const weekKeyOf=(id,w)=>id==="base" ? KEYS.week+w : KEYS.week+id+"_"+w;
+const weekKey=w=>weekKeyOf(CUR,w);
 
 /* Menús guardados con versiones antiguas de la app: se pasan al formato actual (comida / cena).
    Los desayunos por día (sólo existieron el 30/9/2026) se quitan: ahora son recordatorios en la
@@ -90,19 +92,46 @@ function emptyMenu(){
   return [0,1,2,3].map(()=>Array.from({length:7},()=>({meals:[
     {id:"comida",name:"Comida",dishes:[]},{id:"cena",name:"Cena",dishes:[]}]})));
 }
-/* crea el menú de una estación copiando el general o vacío */
-export function createSeasonMenu(s,mode){
-  const data = mode==="copy" ? (CUR==="base" ? clone(MENU) : loadMenu("base")) : emptyMenu();
-  store.setJSON(menuKey(s),data);
+/* de dónde salió el menú de una estación: id de un menú preparado, "copy", "empty" o null (no se sabe) */
+export function seasonMenuKind(s){ return hasSeasonMenu(s) ? store.get(KEYS.seasonKind+s) : null; }
+/* Pone el menú de una estación. kind: "copy" (copia del general), "empty" (vacío), "base" (quitar el
+   propio y volver al general) o el id de un menú preparado (presets.js).
+   from: si es la estación que toca, el menú que se estaba usando; lo que apuntaste a mano en su
+   lista de la compra («Sólo esta compra») pasa a la lista del menú nuevo para que no se pierda.
+   Devuelve una función que lo deja todo como estaba. */
+export function setSeasonMenu(s,kind,from){
+  const to = kind==="base" ? "base" : s;
+  const keys=[menuKey(s),KEYS.seasonKind+s].concat([0,1,2,3].map(w=>weekKeyOf(s,w)));
+  if(from) keys.push(KEYS.swaps,...[0,1,2,3].map(w=>weekKeyOf("base",w)));
+  const before=[...new Set(keys)].map(k=>[k,store.get(k)]);
+  const notes = from ? [0,1,2,3].map(w=>((store.getJSON(weekKeyOf(from,w),null)||{}).custom)||[]) : null;
+
+  if(kind==="base"){ store.remove(menuKey(s)); store.remove(KEYS.seasonKind+s); }
+  else{
+    store.setJSON(menuKey(s), kind==="copy" ? loadMenu("base") : kind==="empty" ? emptyMenu() : buildPreset(s,kind));
+    store.set(KEYS.seasonKind+s,kind);
+  }
+  /* lo tachado era de los platos de antes */
+  [0,1,2,3].forEach(w=>{ if(store.get(weekKeyOf(s,w))!=null) store.remove(weekKeyOf(s,w)); });
+  if(from){
+    if(store.get(KEYS.swaps)!=null) store.remove(KEYS.swaps); /* los cambios de día también */
+    notes.forEach((list,w)=>{
+      if(!list.length) return;
+      const empty={checked:{},overrides:{},removed:[],custom:[]};
+      if(from==="base"){ const old=store.getJSON(weekKeyOf("base",w),empty); store.setJSON(weekKeyOf("base",w),{...old,custom:[]}); }
+      const st={...empty,...(store.getJSON(weekKeyOf(to,w),null)||{})};
+      st.custom=(st.custom||[]).concat(list.filter(c=>!(st.custom||[]).some(x=>x.key===c.key)));
+      store.setJSON(weekKeyOf(to,w),st);
+    });
+  }
+  if(CUR===s && kind==="base") CUR="base";
+  MENU=loadMenu();
+  return ()=>{
+    before.forEach(([k,v])=>{ if(v!=null) store.set(k,v); else if(store.get(k)!=null) store.remove(k); });
+    if(CUR===s && !hasSeasonMenu(s)) CUR="base";
+    MENU=loadMenu();
+  };
 }
-/* borra el menú de una estación; devuelve lo borrado para poder deshacer */
-export function deleteSeasonMenu(s){
-  const raw=store.get(menuKey(s));
-  store.remove(menuKey(s));
-  if(CUR===s){ CUR="base"; MENU=loadMenu("base"); }
-  return raw;
-}
-export function restoreSeasonMenu(s,raw){ if(raw!=null) store.set(menuKey(s),raw); }
 export function seasonSetting(){ return store.get(KEYS.season) || "auto"; }
 export function setSeasonSetting(v){ store.set(KEYS.season,v); }
 

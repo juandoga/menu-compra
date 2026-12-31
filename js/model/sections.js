@@ -14,13 +14,15 @@ export const SECTIONS=[
 const RULES=[
   /* va primero: «pasta de dientes» o «papel de cocina» no son comida */
   [/(bolsa|basura|lavavajilla|detergente|suavizante|lejia|friegasuelo|limpia|jabon|gel\b|champu|papel|servilleta|estropajo|bayeta|fregona|panal|toallita|pasta de dientes|dentifrico|desodorante|cepillo|film|aluminio|insecticida|ambientador|pilas?\b|velas?\b)/,"hogar"],
+  /* conservas y preparados: aunque lleven atún o judías, no están en el pescado ni en la fruta */
+  [/(en lata|de bote|\bcocidas\b|\bcocidos\b|bechamel|lasana)/,"despensa"],
   [/(caldo|tomate frito|salsa|aceite|vinagre|mayonesa|alioli|ketchup|mostaza|harina|pan rallado|pimenton|\bsal\b|pimienta|nuez moscada|vino|soja|patatas fritas|nachos|guacamole|jalapeno|pepinillo|guindilla|aceituna|croqueta|empanadilla|gnocchi)/,"despensa"],
-  [/(obleas|masa de pizza|brioche|pan de molde|\bpan\b|panes)/,"panaderia"],
-  [/(huevo|nata|leche|queso|mozzarella|parmesano|cheddar|mantequilla)/,"lacteos"],
-  [/(pescad|merluza|rape|dorada|boquer|sardina|almeja|gula|palometa|lubina|bacalao|calamar|gallo|atun|marisco)/,"pescado"],
+  [/(obleas|masa de pizza|brioche|pan de molde|tortillas? de trigo|\bpan\b|panes)/,"panaderia"],
+  [/(huevo|nata|leche|queso|mozzarella|parmesano|cheddar|mantequilla|quesito)/,"lacteos"],
+  [/(pescad|merluza|rape|dorada|boquer|sardina|almeja|gula|palometa|lubina|bacalao|calamar|gallo|atun|marisco|salmon|bonito|caballa|trucha|gamba|sepia)/,"pescado"],
   [/(pollo|pavo|ternera|cerdo|jamon|bacon|panceta|morcilla|lomo|carne|alita|secreto|salchicha|chorizo|costilla|chuleta|pechuga|nugget|hamburguesa|york|raxo)/,"carne"],
-  [/(verdura|patata|zanahoria|puerro|calabac|\bajo\b|cebolla|tomate|lechuga|seta|calabaza|limon|pimiento|maiz|espinaca|brocoli|berenjena|guisante|jengibre|perejil|romero|shiitake)/,"verdura"],
-  [/(arroz|pasta|quinoa|fideo|noodle|lenteja|garbanzo|legumbre)/,"despensa"]
+  [/(verdura|patata|zanahoria|puerro|calabac|\bajo\b|cebolla|tomate|lechuga|seta|calabaza|limon|pimiento|maiz|espinaca|brocoli|berenjena|guisante|jengibre|boniato|coliflor|judias verdes|acelga|naranja|manzana|perejil|romero|shiitake)/,"verdura"],
+  [/(arroz|pasta|quinoa|fideo|noodle|espagueti|macarron|cuscus|alubia|lenteja|garbanzo|legumbre)/,"despensa"]
 ];
 
 /* En qué sección del súper va un producto (por su nombre) */

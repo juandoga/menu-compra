@@ -3,6 +3,7 @@
    probar solas (ver tests/logica.test.mjs). */
 
 import { norm, parseItem, qtyText, itemKey } from "./text.js";
+import { sectionFor } from "./sections.js";
 
 /* ---------- la semana tal y como se ve, con los cambios de día aplicados ---------- */
 /* Devuelve 7 días; cada día es una lista de comidas. Cada comida recuerda de qué
@@ -50,6 +51,8 @@ export function isBasic(menu,overrides,shortName){
   const k=itemKey(shortName), old=norm(shortName); /* «old»: cómo se guardaba antes de sept. 2026 */
   if(Object.prototype.hasOwnProperty.call(overrides,k)) return !!overrides[k];
   if(Object.prototype.hasOwnProperty.call(overrides,old)) return !!overrides[old];
+  /* la carne y el pescado se compran frescos: aunque salgan todas las semanas, no se dan por comprados */
+  if(["carne","pescado"].includes(sectionFor(shortName))) return false;
   return weekCountFor(menu,k)>=3;
 }
 

@@ -498,10 +498,44 @@ a.btn{display:flex;align-items:center;justify-content:center;}
 .srow-sub{font-size:12.5px;color:var(--ink-soft);}
 .srow-btns{display:flex;gap:4px;align-items:center;flex:0 0 auto;}
 .btn.sm{min-height:40px;padding:0 14px;font-size:14px;}
-.srow-create{background:var(--paper);border-radius:14px;padding:12px;margin:0 0 10px;}
+/* color de cada estación (el texto va siempre en tinta, también en modo oscuro) */
+.s-primavera{--season:#B4DDAC;} .s-verano{--season:#FFB59E;} .s-otono{--season:#E3AE74;} .s-invierno{--season:#A9D3EE;}
+.scard{background:var(--season);color:#16140F;border-radius:28px;padding:20px;margin-bottom:12px;display:flex;flex-direction:column;gap:16px;}
+.scard-top{display:flex;align-items:center;justify-content:space-between;}
+.scard-top > svg{width:52px;height:52px;}
+.inuse{display:inline-flex;align-items:center;gap:7px;background:#16140F;color:#FFFFFF;border-radius:999px;padding:7px 13px 7px 10px;font-size:13px;font-weight:700;}
+.inuse svg{width:16px;height:16px;color:#F6C343;}
+.scard-name{font-family:var(--display);font-weight:800;font-size:52px;line-height:.95;letter-spacing:-.045em;}
+.scard-when{margin:6px 0 0;font-size:15px;}
+.scard-menu{background:#FFFFFF;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;}
+.scard-menu span{font-size:13px;color:#5C574E;}
+.scard-menu b{font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.02em;}
+.scard-btns{display:flex;gap:8px;}
+.scard .btn,.sband .btn{background:#16140F;color:#FFFFFF;}
+.scard .btn{flex:1;min-height:48px;padding:0 10px;}
+.scard .btn.line{background:transparent;color:#16140F;border:2px solid #16140F;}
+.sicon{width:48px;height:48px;border-radius:16px;background:var(--season);color:#16140F;display:grid;place-items:center;flex:0 0 auto;}
+.sicon svg{width:25px;height:25px;}
+.sband{background:var(--season);color:#16140F;border-radius:20px;padding:12px 14px;display:flex;align-items:center;gap:12px;}
+.sband > svg{width:30px;height:30px;flex:0 0 auto;}
+.sband-text{flex:1;min-width:0;display:flex;flex-direction:column;font-size:13.5px;}
+.sband-text b{font-family:var(--display);font-weight:800;font-size:18px;letter-spacing:-.02em;}
+/* elegir menú */
+.presets{display:flex;flex-direction:column;gap:8px;margin-bottom:18px;}
+.preset{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:13px 16px;border-radius:20px;border:3px solid var(--surface);background:var(--surface);color:var(--ink);}
+.preset[aria-pressed="true"]{background:var(--season);border-color:#16140F;color:#16140F;}
+.preset > span:first-child{flex:1;display:flex;flex-direction:column;gap:2px;font-size:13.5px;}
+.preset b{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.02em;}
+.preset .pcheck{width:32px;height:32px;border-radius:999px;background:#16140F;color:#F6C343;display:grid;place-items:center;flex:0 0 auto;}
+.pcheck svg{width:18px;height:18px;}
+.pweek{margin:14px 0 18px;}
+.pday{display:flex;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14.5px;}
+.pday > b{width:34px;flex:0 0 auto;}
+.pday > div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;}
+.stitle{font-family:var(--display);font-size:20px;font-weight:800;letter-spacing:-.02em;margin:0 0 10px;}
 #banner:empty{display:none;}
 #banner{padding-top:6px;}
-.seasonnote{margin:0;background:var(--comida);color:var(--on-comida);}
+.seasonnote{margin:0;background:var(--season,var(--comida));color:var(--on-comida);}
 .seasonnote b{color:inherit;}
 .seasonnote .linkbtn{color:inherit;}
 
