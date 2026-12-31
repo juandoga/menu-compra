@@ -1,22 +1,58 @@
 /* VIEW · Panel de ajustes: estación, menús por estación, tema y copia de seguridad.
    Está detrás del botón de la cabecera; son cosas que se tocan poco. */
 
-import { el, svg, ICON, openSheet, closeSheet, sheetHeader, block, hintLine, showUndo, applyTheme, switchBtn, sheetAlive } from "../dom.js";
+import { el, svg, ICON, openSheet, closeSheet, sheetHeader, block, hintLine, applyTheme, switchBtn, sheetAlive } from "../dom.js";
 import { openDataSheet } from "./dataSheet.js";
 import { openSpendSheet } from "./shopSheets.js";
+import { openSeasonSheet } from "./seasonSheet.js";
 import { openHouseSheet } from "./houseSheet.js";
 import { notifySupported, permission, enableNotifications, backgroundSupported, publishPlan, testNotification } from "../notify.js";
 import { isInstalled, canInstall, promptInstall, onInstallChange } from "../install.js";
 
 export function openSettingsSheet(vm){
   openSheet(host=>{
-    let creating=null; /* estación cuyo «Crear» está abierto */
     const alive=sheetAlive(host);
 
     function draw(){
       host.textContent="";
       const info=vm.seasonInfo();
       sheetHeader(host,"Ajustes");
+
+      /* --- menús por estación: la que toca, en grande y a todo color; las demás, debajo --- */
+      const live=info.seasons.find(x=>x.isNow);
+      const choose=id=>openSeasonSheet(vm,id);
+      const edit=id=>{ closeSheet(); vm.viewSeason(id); };
+      host.append(el("section",{className:"scard s-"+live.id},
+        el("div",{className:"scard-top"},
+          el("span",{className:"inuse"},svg(ICON.check,"3.4"),"En uso ahora"),
+          svg(ICON[live.id],"1.6")),
+        el("div",null,
+          el("h3",{className:"scard-name",text:live.label}),
+          el("p",{className:"scard-when",text:info.setting==="auto" ? live.range : "Fijada a mano"})),
+        el("div",{className:"scard-menu"},
+          el("span",{text:"Menú elegido"}),
+          el("b",{text:live.menuName})),
+        el("div",{className:"scard-btns"},
+          el("button",{className:"btn",text:"Cambiar menú",onClick:()=>choose(live.id)}),
+          el("button",{className:"btn line",text:"Editar platos",onClick:()=>edit(live.id)}))));
+
+      host.append(block("Las demás estaciones",
+        el("div",null,info.seasons.filter(x=>!x.isNow).map(x=>el("div",{className:"srow"},
+          el("span",{className:"sicon s-"+x.id},svg(ICON[x.id],"2")),
+          el("div",{className:"srow-text"},
+            el("span",{className:"srow-name",text:x.label}),
+            el("span",{className:"srow-sub",text:x.hasMenu ? x.menuName : x.presets ? x.presets+" menús preparados" : "Usa el menú general"})),
+          el("button",{className:"btn ghost sm","aria-label":(x.hasMenu?"Cambiar":"Elegir")+" el menú de "+x.label.toLowerCase(),
+            text:x.hasMenu?"Cambiar":"Elegir",onClick:()=>choose(x.id)})))),
+        hintLine("Mientras no elijas, la estación usa tu menú general.")));
+
+      /* --- qué estación toca --- */
+      const choices=[{id:"auto",label:"Automática"}].concat(info.seasons.map(s=>({id:s.id,label:s.label})));
+      host.append(block("Estación en uso",
+        el("div",{className:"chips"},choices.map(c=>el("button",{
+          text:c.label,"aria-pressed":info.setting===c.id?"true":"false",
+          onClick:()=>{ vm.setSeasonSetting(c.id); draw(); }}))),
+        hintLine("En automática cambia sola con la fecha.")));
 
       /* --- instalar como app --- */
       if(!isInstalled()){
@@ -37,47 +73,6 @@ export function openSettingsSheet(vm){
           : el("p",{className:"set-now"},"No estás en ninguna casa: tus datos sólo están en este móvil."),
         el("button",{className:"btn ghost full",text:house.code?"Ver la casa":"Compartir con tu familia",onClick:()=>openHouseSheet(vm)}),
         house.code ? null : hintLine("Crea una casa o únete a una con un código: todos los móviles de la casa verán el mismo menú y la misma lista.")));
-
-      /* --- estación --- */
-      const choices=[{id:"auto",label:"Automática"}].concat(info.seasons.map(s=>({id:s.id,label:s.label})));
-      host.append(block("Estación",
-        el("p",{className:"set-now"},"Ahora: ",el("b",{text:info.nowLabel}),
-          info.setting==="auto" ? " (según la fecha)" : " (fijada a mano)"),
-        el("div",{className:"chips"},choices.map(c=>el("button",{
-          text:c.label,"aria-pressed":info.setting===c.id?"true":"false",
-          onClick:()=>{ vm.setSeasonSetting(c.id); draw(); }}))),
-        hintLine("En automática cambia sola: primavera el 21 de marzo, verano el 21 de junio, otoño el 23 de septiembre e invierno el 21 de diciembre.")));
-
-      /* --- menús por estación --- */
-      const rows=info.seasons.map(s=>{
-        const status = s.hasMenu ? "Menú propio" : "Usa el menú general";
-        const row=el("div",{className:"srow"},
-          el("div",{className:"srow-text"},
-            el("span",{className:"srow-name"},s.label, s.isNow ? el("span",{className:"tag mine",text:"ahora"}) : null),
-            el("span",{className:"srow-sub",text:s.range+" · "+status})),
-          s.hasMenu
-            ? el("div",{className:"srow-btns"},
-                el("button",{className:"btn ghost sm",text:"Editar",onClick:()=>{ closeSheet(); vm.viewSeason(s.id); }}),
-                el("button",{className:"abtn","aria-label":"Borrar el menú de "+s.label.toLowerCase(),onClick:()=>{
-                  const undo=vm.deleteSeasonMenu(s.id); draw();
-                  showUndo("Menú de "+s.label.toLowerCase()+" borrado",()=>{ undo(); if(alive()) draw(); });
-                }},svg(ICON.close,"2.2")))
-            : el("button",{className:"btn ghost sm",text:"Crear","aria-expanded":creating===s.id?"true":"false",
-                onClick:()=>{ creating = creating===s.id ? null : s.id; draw(); }}));
-        const wrap=el("div",null,row);
-        if(creating===s.id && !s.hasMenu){
-          const make=mode=>{ vm.createSeasonMenu(s.id,mode); creating=null; draw(); };
-          wrap.append(el("div",{className:"srow-create"},
-            el("p",{className:"hintline",style:{margin:"0 0 8px"},text:"¿Cómo quieres empezar el menú de "+s.label.toLowerCase()+"?"}),
-            el("div",{className:"addrow",style:{marginTop:"0"}},
-              el("button",{className:"btn ghost",style:{flex:"1"},text:"Copiar el general",onClick:()=>make("copy")}),
-              el("button",{className:"btn ghost",style:{flex:"1"},text:"Empezar vacío",onClick:()=>make("empty")}))));
-        }
-        return wrap;
-      });
-      host.append(block("Menús por estación",
-        rows,
-        hintLine("El menú general es el de siempre: lo usan las estaciones sin menú propio. Con «Editar» abres el menú de esa estación en Semana y lo cambias con el editor de platos de siempre.")));
 
       /* --- apariencia --- */
       const cur=vm.theme();

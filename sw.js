@@ -1,7 +1,7 @@
 /* Menuse — service worker: la app y la lista funcionan sin conexión.
    Cada vez que cambies este archivo, sube el número de CACHE (v2, v3…).
    Si creas un archivo nuevo en js/ o css/, añádelo a la lista ASSETS. */
-const CACHE = "menuse-v15";
+const CACHE = "menuse-v16";
 const PLAN_CACHE = "menuse-avisos";   /* plan de avisos del congelador (lo escribe la app) */
 const ASSETS = [
   "./",
@@ -11,6 +11,7 @@ const ASSETS = [
   "./js/app.js",
   "./js/model/calendar.js",
   "./js/model/defaultMenu.js",
+  "./js/model/presets.js",
   "./js/model/repository.js",
   "./js/model/rules.js",
   "./js/model/sections.js",
@@ -28,6 +29,7 @@ const ASSETS = [
   "./js/view/sheets/dishSheet.js",
   "./js/view/sheets/houseSheet.js",
   "./js/view/sheets/searchSheet.js",
+  "./js/view/sheets/seasonSheet.js",
   "./js/view/sheets/settingsSheet.js",
   "./js/view/sheets/shopSheets.js",
   "./js/view/sheets/weekSheets.js",

@@ -54,8 +54,12 @@ export const ICON={
   eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   eyeOff:'<path d="M3 3l18 18"/><path d="M10.6 5.1A9.9 9.9 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.3 4.2M6.6 6.6C3.9 8.3 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
   pin:'<path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/>',
-  snow:'<path d="M12 2v20M4.2 6.5l15.6 9M4.2 17.5l15.6-9"/><path d="m9 3.5 3 2.5 3-2.5M9 20.5l3-2.5 3 2.5M3.3 10.3l3.6 1.7-1 3.8M20.7 13.7l-3.6-1.7 1-3.8M5.9 8.2l1 3.8-3.6 1.7M18.1 15.8l-1-3.8 3.6-1.7"/>'
+  snow:'<path d="M12 2v20M4.2 6.5l15.6 9M4.2 17.5l15.6-9"/><path d="m9 3.5 3 2.5 3-2.5M9 20.5l3-2.5 3 2.5M3.3 10.3l3.6 1.7-1 3.8M20.7 13.7l-3.6-1.7 1-3.8M5.9 8.2l1 3.8-3.6 1.7M18.1 15.8l-1-3.8 3.6-1.7"/>',
+  /* estaciones */
+  primavera:'<path d="M12 21v-9"/><path d="M12 13C12 8 8.5 6 4 6c0 5 3 7 8 7z"/><path d="M12 10c0-4 3-6.5 8-6.5 0 5-3.5 7-8 6.5z"/>',
+  otono:'<path d="M5 19C4 10 9 4 20 4c0 11-6 16-13 14"/><path d="M4 21c2-5 5-8 10-11"/>'
 };
+ICON.verano=ICON.sun; ICON.invierno=ICON.snow;
 
 export function linkBtn(text,fn){ return el("button",{className:"linkbtn",text,onClick:fn}); }
 

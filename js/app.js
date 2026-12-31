@@ -52,7 +52,7 @@ function render(){
   /* aviso al mirar el menú de otra estación */
   const banner=$("banner"), sb=vm.seasonBanner();
   banner.textContent="";
-  if(sb) banner.append(el("div",{className:"note seasonnote"},
+  if(sb) banner.append(el("div",{className:"note seasonnote s-"+sb.id},
     el("span",null,"Estás viendo el menú de ",el("b",{text:sb.label.toLowerCase()}),"."),
     linkBtn("Volver",()=>vm.stopViewingSeason())));
 

@@ -27,6 +27,7 @@ js/model/
   storage.js            lo único que habla con el almacenamiento del navegador
   sync.js               casa compartida: envía y recibe los cambios del servidor
   repository.js         leer y guardar cada tipo de dato
+  presets.js            los menús preparados de cada estación, para elegir
   rules.js              las reglas: lista de la compra, personas, cambios de día, buscador
   calendar.js           fechas y el ciclo de 4 semanas
   sections.js           secciones del súper
@@ -41,6 +42,7 @@ js/view/
   dishBlock.js          cómo se pinta un plato
   sheets/               las ventanas que suben desde abajo (houseSheet.js: casa compartida)
 tests/logica.test.mjs   pruebas de la lógica, sin pantalla
+tests/presets.test.mjs  pruebas de los menús preparados
 tests/sync.test.mjs     pruebas de la casa compartida, con un servidor de mentira
 sw.js                   modo sin conexión y aviso de versión nueva
 ```
@@ -74,6 +76,13 @@ Si creas un archivo nuevo en `js/` o `css/`, añádelo a la lista `ASSETS` de `s
 Lo que escribes abajo en la lista va en apartados propios, separado de lo que pide el menú:
 - **Sólo esta compra** (chincheta gris): se borra al pulsar «Compra hecha».
 - **Todas las semanas** (chincheta roja): sale siempre; si una semana no hace falta, se tacha.
+
+## Menús preparados por estación
+
+Primavera, otoño e invierno traen tres menús de 4 semanas para elegir (Ajustes o pestaña Semana →
+«Cambiar»). Están en `js/model/presets.js` y siguen dos reglas: platos fáciles con ingredientes de
+cualquier súper, y suaves para la digestión (las legumbres, la coliflor, el brócoli y las judías
+verdes sólo en puré o crema). Al elegir uno se guarda como menú de esa estación y se edita como siempre.
 
 ## Casa compartida (varios móviles con el mismo menú)
 

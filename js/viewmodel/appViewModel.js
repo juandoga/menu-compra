@@ -7,6 +7,7 @@
 
 import * as repo from "../model/repository.js";
 import * as rules from "../model/rules.js";
+import { presetsFor, findPreset, buildPreset } from "../model/presets.js"; /* menús para elegir */
 import * as house from "../model/sync.js"; /* casa compartida */
 import { DAYS } from "../model/defaultMenu.js";
 import { sectionFor, sectionLabel } from "../model/sections.js";
@@ -51,6 +52,12 @@ export function createAppViewModel(now=()=>new Date()){
   function liveMenuId(){ const s=seasonNow(); return repo.hasSeasonMenu(s) ? s : "base"; }
   /* el menú que se está mirando (puede ser otra estación, para editarla) */
   function viewMenuId(){ const s=st.seasonView||seasonNow(); return repo.hasSeasonMenu(s) ? s : "base"; }
+  /* nombre del menú de una estación: «De cuchara», «Menú propio», «Menú general»… */
+  function menuNameOf(s){
+    if(!repo.hasSeasonMenu(s)) return "Menú general";
+    const kind=repo.seasonMenuKind(s), p=findPreset(s,kind);
+    return p ? p.name : kind==="copy" ? "Copia del general" : "Menú propio";
+  }
   function sync(){ repo.useMenu(viewMenuId()); }
   sync();
 
@@ -382,13 +389,32 @@ export function createAppViewModel(now=()=>new Date()){
       return {
         setting, auto:seasonOf(now()), autoLabel:seasonLabel(seasonOf(now())),
         nowLabel:seasonLabel(cur), usingBase: live==="base",
-        seasons:SEASONS.map(s=>({...s, hasMenu:repo.hasSeasonMenu(s.id), isNow:s.id===cur, inUse:s.id===live}))
+        seasons:SEASONS.map(s=>({...s, hasMenu:repo.hasSeasonMenu(s.id), isNow:s.id===cur, inUse:s.id===live,
+          menuName:menuNameOf(s.id), presets:presetsFor(s.id).length}))
       };
+    },
+    /* franja de la pestaña Semana: qué estación y qué menú estás viendo */
+    seasonBand(){
+      const id=st.seasonView||seasonNow();
+      return {id, label:seasonLabel(id), menuName:menuNameOf(id), inUse:id===seasonNow()};
+    },
+    /* ventana «Elige el menú de…»: los menús preparados y cuál tienes puesto */
+    seasonChoices(s){
+      const has=repo.hasSeasonMenu(s), kind=repo.seasonMenuKind(s);
+      return {
+        id:s, label:seasonLabel(s), hasMenu:has, menuName:menuNameOf(s), current:findPreset(s,kind) ? kind : null,
+        presets:presetsFor(s).map(p=>({id:p.id,name:p.name,sub:p.sub}))
+      };
+    },
+    /* los platos de una semana de un menú preparado, para verlos antes de elegir */
+    presetWeek(s,id,w){
+      return buildPreset(s,id)[w].map((day,d)=>({day:DAYS[d].full, ini:DAYS[d].ini,
+        meals:day.meals.map(m=>({kind:mealKind(m), name:m.name, text:m.dishes.map(x=>x.name).join(" + ")}))}));
     },
     /* aviso «estás viendo el menú de verano» */
     seasonBanner(){
       if(!st.seasonView || st.seasonView===seasonNow()) return null;
-      return {label:seasonLabel(st.seasonView)};
+      return {id:st.seasonView, label:seasonLabel(st.seasonView)};
     },
     theme(){ return repo.theme(); },
 
@@ -399,15 +425,12 @@ export function createAppViewModel(now=()=>new Date()){
 
     /* --- estaciones --- */
     setSeasonSetting(v){ repo.setSeasonSetting(v); st.seasonView=null; notify(); },
-    createSeasonMenu(s,mode){
-      repo.createSeasonMenu(s,mode); notify();
-      return ()=>{ repo.deleteSeasonMenu(s); if(st.seasonView===s) st.seasonView=null; notify(); };
-    },
-    deleteSeasonMenu(s){
-      const raw=repo.deleteSeasonMenu(s);
-      if(st.seasonView===s) st.seasonView=null;
+    /* kind: id de un menú preparado, "copy", "empty" o "base" (volver al general) */
+    setSeasonMenu(s,kind){
+      const undo=repo.setSeasonMenu(s,kind, s===seasonNow() ? liveMenuId() : null);
+      if(kind==="base" && st.seasonView===s) st.seasonView=null;
       notify();
-      return ()=>{ repo.restoreSeasonMenu(s,raw); notify(); };
+      return ()=>{ undo(); if(st.seasonView===s && !repo.hasSeasonMenu(s)) st.seasonView=null; notify(); };
     },
     /* abrir el menú de otra estación para verlo o editarlo */
     viewSeason(s){

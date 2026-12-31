@@ -23,6 +23,7 @@ export const KEYS = {
   spend:   "menuCompraApp_spending_v1",   /* lo que costó cada compra */
   notify:  "menuCompraApp_notify_v1",     /* avisos del congelador en el móvil: "1" activados */
   seasonMenu:"menuCompraApp_menu_",       /* + estación: el menú propio de esa estación */
+  seasonKind:"menuCompraApp_menuKind_",   /* + estación: de dónde salió ese menú (cuchara, rapido, copia…) */
   house:   "menuCompraApp_house_v1",      /* código de la casa compartida (si estás en una) */
   houseName:"menuCompraApp_houseName_v1", /* nombre de la casa: se comparte, así todos ven el mismo */
   pending: "menuCompraApp_syncPending_v1",/* lo cambiado que aún no ha llegado al servidor */
@@ -41,7 +42,7 @@ const SEASON_IDS=["primavera","verano","otono","invierno"];
 export const BACKUP_KEYS = [KEYS.menu,KEYS.basics,KEYS.hide,KEYS.theme,KEYS.aisles,KEYS.start,KEYS.people,KEYS.staples,KEYS.hideDone,
   KEYS.week+"0",KEYS.week+"1",KEYS.week+"2",KEYS.week+"3",KEYS.season,KEYS.spend,KEYS.notify]
   /* menús por estación y lo marcado en cada una de sus semanas */
-  .concat(...SEASON_IDS.map(s=>[KEYS.seasonMenu+s].concat([0,1,2,3].map(w=>KEYS.week+s+"_"+w))));
+  .concat(...SEASON_IDS.map(s=>[KEYS.seasonMenu+s,KEYS.seasonKind+s].concat([0,1,2,3].map(w=>KEYS.week+s+"_"+w))));
 
 /* Si el navegador no deja guardar (modo privado…), la app sigue funcionando sin romperse */
 export function get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
