@@ -233,34 +233,17 @@ test("ViewModel: editar el menú de verano en otoño no cambia lo de hoy", ()=>{
   vm.setSeasonSetting("auto");
 });
 
-/* ---------- gasto ---------- */
-test("leer el importe: coma, punto, símbolo de euro", async ()=>{
-  const { parseAmount } = await import("../js/model/rules.js");
-  assert.equal(parseAmount("62,40"),62.4);
-  assert.equal(parseAmount("62.4 €"),62.4);
-  assert.equal(parseAmount(""),null);
-  assert.equal(parseAmount("abc"),null);
-  assert.equal(parseAmount("0"),null);
-});
-
-test("ViewModel: cerrar la compra con importe lo apunta por meses; deshacer lo quita", ()=>{
+/* ---------- cerrar la compra ---------- */
+test("ViewModel: «Compra hecha» desmarca la lista; deshacer la deja como estaba", ()=>{
   localStorage.clear();
-  let hoy=new Date(2026,8,28,12);
-  const vm=createAppViewModel(()=>hoy);
+  const vm=createAppViewModel(()=>new Date(2026,8,28,12));
   vm.setCurrentWeek(0);
-  vm.closeShopping(50);
-  hoy=new Date(2026,9,5,12);
-  vm.closeShopping(62.4);
-  const undo=vm.closeShopping(20);
-  vm.closeShopping(null); /* sin importe: no se apunta */
-  let s=vm.spendSummary();
-  assert.equal(s.thisMonth.total,82.4);
-  assert.equal(s.thisMonth.count,2);
-  assert.equal(s.avgPast,50);
-  assert.equal(s.months.length,2);
+  localStorage.setItem("menuCompraApp_w2_0",JSON.stringify({checked:{patata:true},overrides:{},removed:[],custom:[]}));
+  const checked=()=>JSON.parse(localStorage.getItem("menuCompraApp_w2_0")).checked;
+  const undo=vm.closeShopping();
+  assert.deepEqual(checked(),{});
   undo();
-  s=vm.spendSummary();
-  assert.equal(s.thisMonth.total,62.4);
+  assert.deepEqual(checked(),{patata:true});
 });
 
 /* ---------- congelador ---------- */

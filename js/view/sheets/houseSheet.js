@@ -107,7 +107,7 @@ export function openHouseSheet(vm,opts){
           hintLine("Lo más fácil: «Compartir» y mándalo por WhatsApp. Al abrir el enlace, Menuse ya trae el código y sólo hay que pulsar «Sí, unirme»."),
           hintLine("Quien tenga el código puede ver y cambiar vuestro menú y vuestra lista: pásalo sólo a tu familia.")));
         host.append(block("Qué se comparte",
-          hintLine("Los menús, las listas de la compra, los productos fijos, el orden de los pasillos, las personas y el gasto.",{marginTop:"0"}),
+          hintLine("Los menús, las listas de la compra, los productos fijos, el orden de los pasillos y las personas.",{marginTop:"0"}),
           hintLine("Son de cada móvil: el tema claro u oscuro, los avisos del congelador y cómo ves la lista (ocultar lo comprado o los básicos).")));
 
         if(step==="leave-confirm"){
