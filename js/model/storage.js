@@ -20,7 +20,7 @@ export const KEYS = {
   hideDone:"menuCompraApp_hideChecked_v1",/* ocultar lo ya comprado en la lista */
   bfSeeded:"menuCompraApp_breakfastSeeded_v1", /* ya se crearon los recordatorios de desayuno */
   season:  "menuCompraApp_season_v1",
-  spend:   "menuCompraApp_spending_v1",   /* lo que costó cada compra */
+  spend:   "menuCompraApp_spending_v1",   /* ya no se usa (registro de gasto, quitado en enero de 2027); se conserva lo apuntado en las copias */
   notify:  "menuCompraApp_notify_v1",     /* avisos del congelador en el móvil: "1" activados */
   seasonMenu:"menuCompraApp_menu_",       /* + estación: el menú propio de esa estación */
   seasonKind:"menuCompraApp_menuKind_",   /* + estación: de dónde salió ese menú (cuchara, rapido, copia…) */
@@ -33,7 +33,7 @@ export const KEYS = {
 
 /* Lo que es de cada móvil y NO se comparte con la casa: el aspecto, los avisos, los recordatorios
    de copia y cómo prefiere ver la lista cada uno. Todo lo demás (menús, listas, fijos, pasillos,
-   personas, gasto…) es de la casa. */
+   personas…) es de la casa. */
 const PERSONAL=[KEYS.theme,KEYS.backup,KEYS.seen,KEYS.snooze,KEYS.hideDone,KEYS.hide,KEYS.notify,
   KEYS.house,KEYS.pending,KEYS.lastPull];
 export function isShared(k){ return typeof k==="string" && k.indexOf("menuCompraApp_")===0 && PERSONAL.indexOf(k)<0; }

@@ -3,7 +3,6 @@
 
 import { el, svg, ICON, openSheet, closeSheet, sheetHeader, block, hintLine, applyTheme, switchBtn, sheetAlive } from "../dom.js";
 import { openDataSheet } from "./dataSheet.js";
-import { openSpendSheet } from "./shopSheets.js";
 import { openSeasonSheet } from "./seasonSheet.js";
 import { openHouseSheet } from "./houseSheet.js";
 import { notifySupported, permission, enableNotifications, backgroundSupported, publishPlan, testNotification } from "../notify.js";
@@ -104,10 +103,6 @@ export function openSettingsSheet(vm){
             : "Activados, pero este móvil sólo deja avisar con la app instalada (Ajustes → App) y con Chrome. Mientras tanto lo verás al abrir la app, en Hoy.";
         });
       }
-
-      /* --- gasto --- */
-      host.append(block("Gasto en la compra",
-        el("button",{className:"btn ghost full",text:"Ver el gasto por meses",onClick:()=>openSpendSheet(vm)})));
 
       /* --- copia de seguridad --- */
       host.append(block("Copia de seguridad",

@@ -94,8 +94,8 @@ recibe un código (por ejemplo `K7PM-3QXD`). El nombre sale bajo el logo en todo
 la casa; si no estás en ninguna, no sale nada y Ajustes lo dice.
 Para invitar: «Compartir» manda un enlace (`…/menu-compra/?casa=K7PM-3QXD`); al abrirlo, Menuse
 enseña la casa y sólo hay que pulsar «Sí, unirme». También se puede pegar el código o el enlace.
-Los móviles que se unen con ese código comparten el menú, las listas, los fijos, los pasillos,
-las personas y el gasto. Cada casa es independiente de las demás.
+Los móviles que se unen con ese código comparten el menú, las listas, los fijos, los pasillos
+y las personas. Cada casa es independiente de las demás.
 
 - Cada móvil sigue guardando todo en su navegador: sin conexión funciona igual y, al volver,
   envía lo que cambió.
